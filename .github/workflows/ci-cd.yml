@@ -1,0 +1,65 @@
+name: Adm SPP Yayasan Trubus Iman CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify .env.example completeness
+        run: |
+          for key in GOOGLE_SERVICE_ACCOUNT_JSON GOOGLE_SHEET_ID ADMIN_PASSWORD_HASH SUPABASE_URL SENTRY_DSN TELEGRAM_BOT_TOKEN; do
+            grep -q "^${key}=" .env.example || (echo "Missing ${key} in .env.example" && exit 1)
+          done
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run lint
+
+      - name: Run Vitest unit tests (BSIVA Search & Admin Auth)
+        run: npm test
+
+      - name: Build production bundle
+        run: npm run build
+
+  deploy-vercel:
+    needs: quality-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to Vercel Production
+        id: vercel
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: '--prod'
+
+      - name: Notify Telegram Admin on Deploy Success
+        if: success() && env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            -d "text=[Adm SPP Trubus Iman] Deploy produksi berhasil ke ${{ steps.vercel.outputs.preview-url }}"

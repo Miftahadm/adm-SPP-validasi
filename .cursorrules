@@ -1,0 +1,26 @@
+# Adm SPP — Yayasan Trubus Iman (.cursorrules)
+
+## 1. Conventional Commits (WAJIB)
+Setiap commit dan pembaruan fitur wajib mengikuti format Conventional Commits:
+- `feat: <deskripsi fitur baru>`
+- `fix: <deskripsi perbaikan bug>`
+- `security: <deskripsi perbaikan keamanan>`
+- `chore: <pemeliharaan konfigurasi atau dependensi>`
+- `docs: <pembaruan dokumentasi>`
+
+## 2. Validasi Tipe Data TypeScript
+- Dilarang menggunakan `any` tanpa justifikasi atau menonaktifkan pemeriksaan TypeScript (`@ts-ignore`).
+- Seluruh payload API dan entitas database harus memiliki tipe antarmuka eksplisit di `src/lib/spp-utils.ts` dan `src/db/schema.ts`.
+- Jalankan `npm run lint` (`tsc --noEmit`) sebelum setiap rilis.
+
+## 3. Keamanan & Larangan Hardcoded Password
+- DILARANG KERAS menyimpan password mentah, token API, Service Account JSON, atau hash statis di dalam kode sumber.
+- Semua rahasia (`GOOGLE_SERVICE_ACCOUNT_JSON`, `ADMIN_PASSWORD_HASH`, `SENTRY_DSN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) wajib dibaca dari `process.env` di sisi server dan dideklarasikan sebagai placeholder di `.env.example`.
+- Gunakan `crypto.scryptSync` dan `crypto.timingSafeEqual` untuk verifikasi sandi admin.
+
+## 4. Otomasi CHANGELOG.md
+- Setiap penambahan fitur atau perbaikan bug WAJIB memperbarui `CHANGELOG.md` dengan menjalankan `npm run changelog` dan mencatat rilis baru ke tabel `app_versions` di PostgreSQL.
+
+## 5. Stop Conditions Sebelum Deploy
+- Semua unit test (`npm test`) untuk pencarian BSIVA dan autentikasi admin wajib lulus.
+- File `.env.example` wajib mutakhir sebelum pipeline deploy berjalan.

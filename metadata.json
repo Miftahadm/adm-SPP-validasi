@@ -1,0 +1,6 @@
+{
+  "name": "Adm SPP — Yayasan Trubus Iman",
+  "description": "Sistem manajemen pembayaran SPP Yayasan Trubus Iman dengan sinkronisasi Google Sheets dua arah, pencarian publik BSIVA, ekspor kwitansi resmi PDF/Excel, dasbor admin, dan monitoring error.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
